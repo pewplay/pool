@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Pool</title>
+  <link rel="stylesheet" href="style.css">
+  <style>:root { --bg: #10161a; --accent: #2fbf71; }</style>
+</head>
+<body>
+  <main id="game-container">
+    <canvas id="game" aria-label="Pool game area"></canvas>
+
+    <div class="topbar">
+      <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause"></button>
+      <button id="mute-btn" class="icon-btn" type="button" aria-label="Mute"></button>
+    </div>
+
+    <!-- Menu / pausa / fine partita -->
+    <div id="overlay" class="overlay">
+      <div class="overlay-content">
+        <h1 id="overlay-title"></h1>
+        <p id="overlay-text"></p>
+        <div id="overlay-choices"></div>
+        <div id="overlay-buttons"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Percorsi SEMPRE relativi: il gioco viene pubblicato in /<nome-repo>/play/ -->
+  <script>window.PP_INFO = {"howToPlay": "Tap or drag on the table to aim, then pull the power bar and release to shoot. Pot all the balls of your group, solids or stripes, then the 8-ball. Hitting the wrong ball first or potting the cue ball is a foul and gives your opponent ball in hand.", "controls": [{"input": "Tap / drag on the table", "action": "Aim the cue"}, {"input": "Drag the power bar", "action": "Set power, release to shoot"}, {"input": "← / → (Shift for fine)", "action": "Aim with the keyboard"}, {"input": "Hold Space", "action": "Charge and shoot"}, {"input": "Esc / P", "action": "Pause"}], "tips": ["Drag near the cue ball for fine aiming adjustments.", "Gentle shots keep the cue ball under control for the next pot.", "The guide turns red if you are aiming at a ball that is not yours.", "With ball in hand, place the cue ball so the next pot is straight."]};</script>
+  <script src="kit.js"></script>
+  <script src="art.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

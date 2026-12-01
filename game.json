@@ -1,0 +1,68 @@
+{
+  "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
+  "title": "Pool",
+  "description": "Play eight-ball pool against the CPU on a wooden table with rolling, numbered balls, or clear the rack in practice. Free in your browser.",
+  "about": "Pool is eight-ball billiards seen from above a classic wooden table, with a green cloth, mother-of-pearl diamonds on the rails and a lamp shining down on the felt. The balls really roll: their numbers and stripes turn as they travel across the table, and every collision follows proper physics.\n\nTap or drag anywhere on the table to aim the cue. A dotted guide shows where the cue ball will go and which way the object ball will travel, and it turns red when you are about to hit the wrong ball. Then pull the power bar and let go to shoot.\n\nIn 8-Ball you break, claim solids or stripes, and race the CPU to pot your group before sinking the black. Fouls give your opponent ball in hand, so you can place the cue ball anywhere. Choose a casual, regular or shark opponent, or play Practice to clear the whole table in as few shots as possible.",
+  "howToPlay": "Tap or drag on the table to aim, then pull the power bar and release to shoot. Pot all the balls of your group, solids or stripes, then the 8-ball. Hitting the wrong ball first or potting the cue ball is a foul and gives your opponent ball in hand.",
+  "controls": [
+    {
+      "input": "Tap / drag on the table",
+      "action": "Aim the cue"
+    },
+    {
+      "input": "Drag the power bar",
+      "action": "Set power, release to shoot"
+    },
+    {
+      "input": "← / → (Shift for fine)",
+      "action": "Aim with the keyboard"
+    },
+    {
+      "input": "Hold Space",
+      "action": "Charge and shoot"
+    },
+    {
+      "input": "Esc / P",
+      "action": "Pause"
+    }
+  ],
+  "tips": [
+    "Drag near the cue ball for fine aiming adjustments.",
+    "Gentle shots keep the cue ball under control for the next pot.",
+    "The guide turns red if you are aiming at a ball that is not yours.",
+    "With ball in hand, place the cue ball so the next pot is straight."
+  ],
+  "faq": [
+    {
+      "question": "Is Pool free to play?",
+      "answer": "Yes. Pool is free and runs in your browser, with no download or sign-up."
+    },
+    {
+      "question": "How are solids and stripes assigned?",
+      "answer": "The table is open after the break. The first player to legally pot a ball takes that group, solids (1 to 7) or stripes (9 to 15)."
+    },
+    {
+      "question": "When do I lose?",
+      "answer": "Potting the 8-ball before clearing your group, or fouling while potting it, loses the rack."
+    }
+  ],
+  "category": "Sports",
+  "tags": [
+    "pool",
+    "billiards",
+    "8 ball",
+    "sports",
+    "physics"
+  ],
+  "author": "PewPlay",
+  "playMode": "SinglePlayer",
+  "orientation": "any",
+  "cover": "cover.jpg",
+  "screenshots": [
+    "screenshots/1.jpg",
+    "screenshots/2.jpg",
+    "screenshots/3.jpg"
+  ],
+  "added": "2026-12-01",
+  "draft": false
+}

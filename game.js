@@ -680,7 +680,7 @@
   }
   function afterReplay() {
     if (pendingSnap) { var s = pendingSnap; pendingSnap = null; applySnapshot(s, true); return; }
-    if (G.over) { G.phase = 'over'; G.overT = Math.min(G.overT || 1.15, 0.6); return; }
+    if (G.over) { G.phase = 'over'; G.overT = G.overT > 0 ? Math.min(G.overT, 0.6) : 0.6; return; }
     G.phase = (mode === 3 && G.cur !== mySlot) ? 'waitpeer' : 'aim';
     resetAim();
     announceTurn();
@@ -738,6 +738,69 @@
     };
   }
   function broadcast(lastShot) { if (room) room.replaceState(snapshot(lastShot)); }
+  /* RTDB relay: null and empty arrays/objects are deleted (groups
+     [null, null] vanishes whole on an open table), arrays may arrive
+     as numeric-keyed objects; normalize every received snapshot. */
+  function asArray(v) {
+    if (Array.isArray(v)) return v;
+    if (v && typeof v === 'object') {
+      var out = [];
+      Object.keys(v).forEach(function (k) { if (/^\d+$/.test(k)) out[+k] = v[k]; });
+      return out;
+    }
+    return [];
+  }
+  function asVec(v, fallback) {
+    var list = asArray(v), out = [];
+    for (var i = 0; i < 3; i++) out.push(isFinite(list[i]) ? list[i] : fallback[i]);
+    return out;
+  }
+  function asBalls(v) {
+    var list = asArray(v), out = [];
+    for (var i = 0; i < 16; i++) {
+      var b = list[i] || {}, cur = G && G.balls[i];
+      out.push({
+        n: isFinite(b.n) ? clamp(b.n | 0, 0, 15) : cur ? cur.n : i,
+        x: isFinite(b.x) ? b.x : cur ? cur.x : 0.5,
+        y: isFinite(b.y) ? b.y : cur ? cur.y : 0.5,
+        vx: 0, vy: 0, in: !!b.in,
+        sink: isFinite(b.sink) ? clamp(b.sink, 0, 1) : b.in ? 1 : 0,
+        px: isFinite(b.px) ? b.px : 0, py: isFinite(b.py) ? b.py : 0,
+        spot: asVec(b.spot, [0, 0, 1]), axis: asVec(b.axis, [1, 0, 0])
+      });
+    }
+    return out;
+  }
+  function normalizeSnapshot(snap) {
+    var groupsIn = asArray(snap.groups), shotsIn = asArray(snap.shots);
+    var lt = snap.lastShot, lastShot = null;
+    if (lt && (lt.slot === 0 || lt.slot === 1) && lt.intent &&
+        isFinite(lt.intent.a) && isFinite(lt.intent.p) &&
+        isFinite(lt.intent.cx) && isFinite(lt.intent.cy)) {
+      lastShot = {
+        slot: lt.slot, key: String(lt.key || ''),
+        intent: { a: lt.intent.a, p: lt.intent.p, cx: lt.intent.cx, cy: lt.intent.cy },
+        pre: asBalls(lt.pre)
+      };
+    }
+    return {
+      seq: isFinite(snap.seq) ? snap.seq : 0,
+      seed: isFinite(snap.seed) ? snap.seed : 1,
+      balls: asBalls(snap.balls),
+      groups: [groupsIn[0] === 'solids' || groupsIn[0] === 'stripes' ? groupsIn[0] : null,
+               groupsIn[1] === 'solids' || groupsIn[1] === 'stripes' ? groupsIn[1] : null],
+      cur: snap.cur === 1 ? 1 : 0,
+      firstBreaker: snap.firstBreaker === 1 ? 1 : 0,
+      inHand: !!snap.inHand, kitchen: !!snap.kitchen, breakShot: !!snap.breakShot,
+      shots: [isFinite(shotsIn[0]) ? Math.max(0, shotsIn[0] | 0) : 0,
+              isFinite(shotsIn[1]) ? Math.max(0, shotsIn[1] | 0) : 0],
+      shotNo: isFinite(snap.shotNo) ? Math.max(0, snap.shotNo | 0) : 0,
+      phase: snap.phase === 'over' ? 'over' : 'aim',
+      over: !!snap.over,
+      winner: snap.winner === 0 || snap.winner === 1 ? snap.winner : -1,
+      lastShot: lastShot
+    };
+  }
   function validIntent(it) {
     if (!it || !isFinite(it.a) || !isFinite(it.p) ||
         !isFinite(it.cx) || !isFinite(it.cy)) return null;
@@ -776,7 +839,9 @@
     if (msg.k === 'again') { againPeer = true; checkRematch(); }
   }
   function applySnapshot(snap, force) {
-    if (!snap || snap.seq <= appliedSeq) return;
+    if (!snap) return;
+    snap = normalizeSnapshot(snap);
+    if (snap.seq <= appliedSeq) return;
     if (room && room.isHost) { appliedSeq = snap.seq; return; }
     if (G && G.phase === 'replay' && !force) { pendingSnap = snap; return; }
     appliedSeq = snap.seq;
@@ -788,6 +853,9 @@
     G.breakShot = snap.breakShot; G.shots = snap.shots;
     G.shotNo = snap.shotNo; G.over = snap.over; G.winner = snap.winner;
     G.authPhase = snap.phase;
+    /* fresh rack (rematch): the guest never calls newMatch, so reset
+       the end-of-rack timer/result flag left over from the last rack */
+    if (snap.shotNo === 0 && !snap.lastShot) { G.overT = 0; G.counted = false; }
     var lt = snap.lastShot;
     if (lt && replayedKey !== lt.key) {
       replayedKey = lt.key;

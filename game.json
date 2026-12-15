@@ -1,13 +1,21 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Pool",
-  "description": "Play eight-ball pool against the CPU on a wooden table with rolling, numbered balls, or clear the rack in practice. Free in your browser.",
-  "about": "Pool is eight-ball billiards seen from above a classic wooden table, with a green cloth, mother-of-pearl diamonds on the rails and a lamp shining down on the felt. The balls really roll: their numbers and stripes turn as they travel across the table, and every collision follows proper physics.\n\nTap or drag anywhere on the table to aim the cue. A dotted guide shows where the cue ball will go and which way the object ball will travel, and it turns red when you are about to hit the wrong ball. Then pull the power bar and let go to shoot.\n\nIn 8-Ball you break, claim solids or stripes, and race the CPU to pot your group before sinking the black. Fouls give your opponent ball in hand, so you can place the cue ball anywhere. Choose a casual, regular or shark opponent, or play Practice to clear the whole table in as few shots as possible.",
-  "howToPlay": "Tap or drag on the table to aim, then pull the power bar and release to shoot. Pot all the balls of your group, solids or stripes, then the 8-ball. Hitting the wrong ball first or potting the cue ball is a foul and gives your opponent ball in hand.",
+  "description": "Eight-ball pool against the CPU, a friend on one device or online, with rolling numbered balls — or clear the rack in practice. Free in your browser.",
+  "about": "Pool is eight-ball billiards seen from above a classic wooden table, with a green cloth, mother-of-pearl diamonds on the rails and a lamp shining down on the felt. The balls really roll: their numbers and stripes turn as they travel across the table, and every collision follows proper physics.\n\nTap or drag anywhere on the table to aim the cue. A dotted guide shows where the cue ball will go and which way the object ball will travel, and it turns red with a cross when you are about to hit the wrong ball first. Drag near the cue ball for fine aiming, then pull the power bar and let go to shoot.\n\nBreak, claim solids or stripes with the first legal pot, clear your group and then sink the black — no need to call the pocket. Fouls give your opponent ball in hand, so the cue ball can be placed anywhere. Choose a casual, regular or shark computer opponent, share one device with a friend, play online with a code or a quick match, or use Practice to clear the whole table in as few shots as possible. An unfinished local rack can be continued later.",
+  "howToPlay": "Tap or drag on the table to aim, then pull the power bar and release to shoot. Pot all the balls of your group, solids or stripes, then the 8-ball. Hitting the wrong ball first, hitting nothing or potting the cue ball is a foul and gives your opponent ball in hand. Sinking the 8-ball early loses the rack.",
   "controls": [
     {
       "input": "Tap / drag on the table",
       "action": "Aim the cue"
+    },
+    {
+      "input": "Drag near the cue ball",
+      "action": "Fine aim"
+    },
+    {
+      "input": "Drag the cue ball",
+      "action": "Place it when you have ball in hand"
     },
     {
       "input": "Drag the power bar",
@@ -18,19 +26,32 @@
       "action": "Aim with the keyboard"
     },
     {
+      "input": "W A S D",
+      "action": "Place the cue ball with ball in hand"
+    },
+    {
       "input": "Hold Space",
       "action": "Charge and shoot"
     },
     {
+      "input": "Tap / Space while rolling",
+      "action": "Fast-forward the roll"
+    },
+    {
       "input": "Esc / P",
       "action": "Pause"
+    },
+    {
+      "input": "M",
+      "action": "Sound on or off"
     }
   ],
   "tips": [
     "Drag near the cue ball for fine aiming adjustments.",
     "Gentle shots keep the cue ball under control for the next pot.",
-    "The guide turns red if you are aiming at a ball that is not yours.",
-    "With ball in hand, place the cue ball so the next pot is straight."
+    "The guide turns red with a cross if you are aiming at a ball that is not yours.",
+    "With ball in hand, place the cue ball so the next pot is straight.",
+    "On the break, the cue ball must stay behind the head string."
   ],
   "faq": [
     {
@@ -39,11 +60,19 @@
     },
     {
       "question": "How are solids and stripes assigned?",
-      "answer": "The table is open after the break. The first player to legally pot a ball takes that group, solids (1 to 7) or stripes (9 to 15)."
+      "answer": "The table is open after the break. The first player to legally pot a ball takes that group, solids (1 to 7) or stripes (9 to 15). Balls potted on the break do not assign groups."
     },
     {
       "question": "When do I lose?",
-      "answer": "Potting the 8-ball before clearing your group, or fouling while potting it, loses the rack."
+      "answer": "Potting the 8-ball before clearing your group, or fouling while potting it, loses the rack. The 8-ball on the break is simply re-spotted."
+    },
+    {
+      "question": "Can I play against a friend?",
+      "answer": "Yes. Play two players on one device, challenge the computer at three levels, or play online: share a room code with a friend or find a quick match. You alternate shots, and the breaker swaps for the rematch."
+    },
+    {
+      "question": "Can I play Pool on a phone or tablet?",
+      "answer": "Yes. Tap to aim and drag the power bar to shoot. On a phone held upright the table turns to fill the screen."
     }
   ],
   "category": "Sports",
@@ -52,16 +81,18 @@
     "billiards",
     "8 ball",
     "sports",
-    "physics"
+    "physics",
+    "multiplayer",
+    "online"
   ],
   "author": "PewPlay",
-  "playMode": "SinglePlayer",
+  "playMode": "Both",
   "orientation": "any",
-  "cover": "cover.jpg",
+  "cover": "cover.png",
   "screenshots": [
-    "screenshots/1.jpg",
-    "screenshots/2.jpg",
-    "screenshots/3.jpg"
+    "screenshots/1.png",
+    "screenshots/2.png",
+    "screenshots/3.png"
   ],
   "added": "2026-12-01",
   "draft": false

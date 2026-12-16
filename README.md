@@ -2,7 +2,7 @@
 
 ▶ **[Play Pool on PewPlay](https://www.pewplay.com/pool/)** — free, in your browser, no download.
 
-Eight-ball pool against the CPU, a friend on one device or online, with rolling numbered balls — or clear the rack in practice. Free in your browser.
+Eight-ball pool against the CPU, a friend on one device or online, with rolling numbered balls — or clear the rack in practice. Free in your browser. Zero-bar pool-hall look: mode top-left, big scoreboard top-centre, red fullscreen button top-right, mini ping bottom-left online only.
 
 ## How to play
 
@@ -18,7 +18,8 @@ Tap or drag on the table to aim, then pull the power bar and release to shoot. P
 | W A S D | Place the cue ball with ball in hand |
 | Hold Space | Charge and shoot |
 | Tap / Space while rolling | Fast-forward the roll |
-| Esc / P | Pause |
+| Red button (top right) | Fullscreen on or off, also from the menu |
+| Esc / P | Pause (Esc leaves fullscreen first) |
 | M | Sound on or off |
 
 ## Run it locally

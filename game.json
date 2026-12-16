@@ -2,7 +2,7 @@
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Pool",
   "description": "Eight-ball pool against the CPU, a friend on one device or online, with rolling numbered balls — or clear the rack in practice. Free in your browser.",
-  "about": "Pool is eight-ball billiards seen from above a classic wooden table, with a green cloth, mother-of-pearl diamonds on the rails and a lamp shining down on the felt. The balls really roll: their numbers and stripes turn as they travel across the table, and every collision follows proper physics.\n\nTap or drag anywhere on the table to aim the cue. A dotted guide shows where the cue ball will go and which way the object ball will travel, and it turns red with a cross when you are about to hit the wrong ball first. Drag near the cue ball for fine aiming, then pull the power bar and let go to shoot.\n\nBreak, claim solids or stripes with the first legal pot, clear your group and then sink the black — no need to call the pocket. Fouls give your opponent ball in hand, so the cue ball can be placed anywhere. Choose a casual, regular or shark computer opponent, share one device with a friend, play online with a code or a quick match, or use Practice to clear the whole table in as few shots as possible. An unfinished local rack can be continued later.",
+  "about": "Pool is eight-ball billiards seen from above a classic wooden table in a warm pool hall, with a green cloth, mother-of-pearl diamonds on the rails and lamplight over the felt. The balls really roll: their numbers and stripes turn as they travel across the table, and every collision follows proper physics. The scoreboard at the top shows both players, their group and how many balls they still have to pot, with the player to shoot lit up.\n\nTap or drag anywhere on the table to aim the cue. A dotted guide shows where the cue ball will go and which way the object ball will travel, and it turns red with a cross when you are about to hit the wrong ball first. Drag near the cue ball for fine aiming, then pull the power bar at the side of the table and let go to shoot; the bar stays faint until you touch it.\n\nBreak, claim solids or stripes with the first legal pot, clear your group and then sink the black — no need to call the pocket. Fouls give your opponent ball in hand, so the cue ball can be placed anywhere. Choose a casual, regular or shark computer opponent, share one device with a friend, play online with a code or a quick match (a small ping readout sits in the bottom-left corner when the direct link is up), or use Practice to clear the whole table in as few shots as possible. An unfinished local rack can be continued later, and the red button at the top right switches to fullscreen, also from the menu.",
   "howToPlay": "Tap or drag on the table to aim, then pull the power bar and release to shoot. Pot all the balls of your group, solids or stripes, then the 8-ball. Hitting the wrong ball first, hitting nothing or potting the cue ball is a foul and gives your opponent ball in hand. Sinking the 8-ball early loses the rack.",
   "controls": [
     {
@@ -38,8 +38,12 @@
       "action": "Fast-forward the roll"
     },
     {
+      "input": "Red button (top right)",
+      "action": "Fullscreen on or off, also from the menu"
+    },
+    {
       "input": "Esc / P",
-      "action": "Pause"
+      "action": "Pause (Esc leaves fullscreen first)"
     },
     {
       "input": "M",
@@ -51,7 +55,8 @@
     "Gentle shots keep the cue ball under control for the next pot.",
     "The guide turns red with a cross if you are aiming at a ball that is not yours.",
     "With ball in hand, place the cue ball so the next pot is straight.",
-    "On the break, the cue ball must stay behind the head string."
+    "On the break, the cue ball must stay behind the head string.",
+    "The scoreboard at the top shows how many balls each player still has to pot."
   ],
   "faq": [
     {
@@ -73,6 +78,10 @@
     {
       "question": "Can I play Pool on a phone or tablet?",
       "answer": "Yes. Tap to aim and drag the power bar to shoot. On a phone held upright the table turns to fill the screen."
+    },
+    {
+      "question": "Can I play fullscreen?",
+      "answer": "Yes. Tap the red button at the top right, in the menu or during a rack. Esc leaves fullscreen without pausing."
     }
   ],
   "category": "Sports",

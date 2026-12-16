@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#123524">
+  <meta name="theme-color" content="#1f7a5a">
   <title>Pool</title>
   <script src="ui/pewplay-theme.js"></script>
   <link rel="stylesheet" href="ui/pewplay-ui.css">
@@ -27,7 +27,31 @@
     <canvas id="game" role="img" aria-label="Eight-ball pool table seen from above. Tap or drag on the table to aim the cue, then drag the power bar and release to shoot. Pot your group, solids or stripes, then the 8-ball."></canvas>
     <p id="sr-status" class="sr-only" aria-live="polite"></p>
 
-    <div id="corner" class="hidden">
+    <div id="hud-mode" class="hidden">
+      <div class="mode-name" id="hud-mode-name">vs Computer</div>
+      <div class="mode-sub" id="hud-mode-sub">Tap the table to aim</div>
+    </div>
+
+    <div id="scoreboard" class="hidden" aria-live="off">
+      <div class="sb-side left" id="sb-side-l">
+        <div class="sb-name" id="sb-name-l">You</div>
+        <div class="sb-main"><span class="sb-score" id="sb-score-l">–</span><span class="sb-group" id="sb-group-l">open table</span></div>
+        <div class="sb-balls" id="sb-balls-l"></div>
+      </div>
+      <div class="sb-mid"><span id="sb-mid-top">8-BALL</span><span class="sb-note" id="sb-note"></span></div>
+      <div class="sb-side right" id="sb-side-r">
+        <div class="sb-name" id="sb-name-r">CPU</div>
+        <div class="sb-main"><span class="sb-score" id="sb-score-r">–</span><span class="sb-group" id="sb-group-r">open table</span></div>
+        <div class="sb-balls" id="sb-balls-r"></div>
+      </div>
+    </div>
+
+    <div id="ping" class="hidden"><span class="dot">●</span> <span id="ping-ms">– ms</span></div>
+
+    <div id="corner">
+      <button id="btn-fullscreen" class="pp-iconbtn" type="button" aria-label="Enter fullscreen">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
       <button id="btn-pause" class="pp-iconbtn" type="button" aria-label="Pause">
         <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="4" height="14" rx="1.5"/><rect x="14" y="5" width="4" height="14" rx="1.5"/></svg>
       </button>
@@ -42,7 +66,7 @@
           <svg class="pp-icon" viewBox="0 0 100 100" aria-hidden="true"><use href="#i-pool"/></svg>
           <div>
             <h1 id="start-title" class="pp-start-title">Pool</h1>
-            <p class="pp-start-lead">Eight-ball on a wooden table: break, claim solids or stripes, then sink the black. Tap the table to aim, pull the power bar to shoot.</p>
+            <p class="pp-start-lead">Eight-ball on a wooden table: break, claim solids or stripes, then sink the black. Tap the table to aim, pull the power bar and release to shoot — the red button top-right is fullscreen, and online the ping sits bottom-left.</p>
           </div>
         </header>
         <button id="btn-continue" class="pp-btn continue hidden" type="button">Continue rack</button>
@@ -50,7 +74,7 @@
           <article class="pp-mode">
             <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" rx="10" fill="#6b3418"/><rect x="9" y="9" width="142" height="72" rx="5" fill="#1f7a5a"/><circle cx="12" cy="12" r="6" fill="#101010"/><circle cx="148" cy="12" r="6" fill="#101010"/><circle cx="12" cy="78" r="6" fill="#101010"/><circle cx="148" cy="78" r="6" fill="#101010"/><circle cx="80" cy="10" r="5" fill="#101010"/><circle cx="80" cy="80" r="5" fill="#101010"/><circle cx="42" cy="45" r="7" fill="#f4f1e8"/><path d="M50 42 L96 34" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="106" cy="32" r="7" fill="#d0302a"/><circle cx="122" cy="44" r="7" fill="#141414"/><circle cx="122" cy="44" r="3.2" fill="#f7f4ea"/><circle cx="106" cy="56" r="7" fill="#f2c12e"/><path d="M99 51h14M99 61h14" stroke="#f4f1e8" stroke-width="3.4"/><rect x="8" y="8" width="38" height="16" rx="8" fill="#161622"/><text x="27" y="19.5" text-anchor="middle" font-family="system-ui,sans-serif" font-size="10" font-weight="800" fill="#fff">CPU</text></svg>
             <h2 class="pp-mode-title">vs Computer</h2>
-            <p class="pp-mode-text">A full rack against the CPU. Three levels.</p>
+            <p class="pp-mode-text">A full rack against the CPU: Casual, Regular or Shark.</p>
             <div class="pp-seg" role="group" aria-label="Computer level">
               <button class="seg-btn lvl" type="button" data-level="0">Casual</button>
               <button class="seg-btn lvl" type="button" data-level="1">Regular</button>
@@ -61,19 +85,19 @@
           <article class="pp-mode">
             <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" rx="10" fill="#6b3418"/><rect x="9" y="9" width="142" height="72" rx="5" fill="#1f7a5a"/><circle cx="12" cy="12" r="6" fill="#101010"/><circle cx="148" cy="12" r="6" fill="#101010"/><circle cx="12" cy="78" r="6" fill="#101010"/><circle cx="148" cy="78" r="6" fill="#101010"/><circle cx="80" cy="10" r="5" fill="#101010"/><circle cx="80" cy="80" r="5" fill="#101010"/><circle cx="40" cy="45" r="7" fill="#f4f1e8"/><circle cx="104" cy="34" r="7" fill="#1f4fb5"/><circle cx="120" cy="45" r="7" fill="#141414"/><circle cx="120" cy="45" r="3.2" fill="#f7f4ea"/><circle cx="104" cy="56" r="7" fill="#1f4fb5"/><path d="M97 51h14M97 61h14" stroke="#f4f1e8" stroke-width="3.4"/><circle cx="17" cy="17" r="9" fill="#161622"/><text x="17" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">1</text><rect x="134" y="8" width="18" height="18" rx="5" fill="#161622"/><text x="143" y="21" text-anchor="middle" font-family="system-ui,sans-serif" font-size="11" font-weight="800" fill="#fff">2</text></svg>
             <h2 class="pp-mode-title">2 players</h2>
-            <p class="pp-mode-text">Solids against stripes on one device.</p>
+            <p class="pp-mode-text">Solids against stripes, taking turns on one device.</p>
             <button id="btn-duo" class="pp-btn primary" type="button">Break</button>
           </article>
           <article class="pp-mode">
-            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" rx="10" fill="#123524"/><rect x="9" y="14" width="142" height="68" rx="5" fill="#1f7a5a"/><circle cx="12" cy="17" r="6" fill="#101010"/><circle cx="148" cy="17" r="6" fill="#101010"/><circle cx="12" cy="79" r="6" fill="#101010"/><circle cx="148" cy="79" r="6" fill="#101010"/><circle cx="42" cy="50" r="7" fill="#f4f1e8"/><circle cx="106" cy="40" r="7" fill="#f07a1a"/><circle cx="122" cy="52" r="7" fill="#141414"/><circle cx="122" cy="52" r="3.2" fill="#f7f4ea"/><circle cx="106" cy="63" r="7" fill="#5b2a86"/><path d="M99 58h14M99 68h14" stroke="#f4f1e8" stroke-width="3.4"/><path d="M56 12a34 34 0 0 1 48 0M65 19a20 20 0 0 1 30 0" fill="none" stroke="#a78bfa" stroke-width="3" stroke-linecap="round"/></svg>
+            <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" rx="10" fill="#123524"/><rect x="9" y="14" width="142" height="68" rx="5" fill="#1f7a5a"/><circle cx="12" cy="17" r="6" fill="#101010"/><circle cx="148" cy="17" r="6" fill="#101010"/><circle cx="12" cy="79" r="6" fill="#101010"/><circle cx="148" cy="79" r="6" fill="#101010"/><circle cx="42" cy="50" r="7" fill="#f4f1e8"/><circle cx="106" cy="40" r="7" fill="#f07a1a"/><circle cx="122" cy="52" r="7" fill="#141414"/><circle cx="122" cy="52" r="3.2" fill="#f7f4ea"/><circle cx="106" cy="63" r="7" fill="#5b2a86"/><path d="M99 58h14M99 68h14" stroke="#f4f1e8" stroke-width="3.4"/><path d="M56 12a34 34 0 0 1 48 0M65 19a20 20 0 0 1 30 0" fill="none" stroke="#e8c877" stroke-width="3" stroke-linecap="round"/></svg>
             <h2 class="pp-mode-title">Online</h2>
-            <p class="pp-mode-text">Play a friend with a code, or a quick match.</p>
+            <p class="pp-mode-text">Create a rack and share the code, join a friend, or take a quick match.</p>
             <button id="btn-online" class="pp-btn primary" type="button">Play online</button>
           </article>
           <article class="pp-mode">
             <svg class="pp-mode-art" preserveAspectRatio="xMidYMid meet" viewBox="0 0 160 90" aria-hidden="true"><rect width="160" height="90" rx="10" fill="#6b3418"/><rect x="9" y="9" width="142" height="72" rx="5" fill="#1f7a5a"/><circle cx="12" cy="12" r="6" fill="#101010"/><circle cx="148" cy="12" r="6" fill="#101010"/><circle cx="12" cy="78" r="6" fill="#101010"/><circle cx="148" cy="78" r="6" fill="#101010"/><circle cx="80" cy="10" r="5" fill="#101010"/><circle cx="80" cy="80" r="5" fill="#101010"/><circle cx="36" cy="45" r="7" fill="#f4f1e8"/><path d="M44 45 L88 45" stroke="#fff" stroke-width="2.5" stroke-dasharray="5 5" stroke-linecap="round"/><circle cx="98" cy="45" r="7" fill="#f2c12e"/><circle cx="114" cy="34" r="7" fill="#d0302a"/><circle cx="114" cy="56" r="7" fill="#1d7a3e"/><circle cx="130" cy="45" r="7" fill="#141414"/><circle cx="130" cy="45" r="3.2" fill="#f7f4ea"/></svg>
             <h2 class="pp-mode-title">Practice</h2>
-            <p class="pp-mode-text">Clear the whole table in as few shots as you can.</p>
+            <p class="pp-mode-text">No opponent: clear the whole table in as few shots as you can.</p>
             <button id="btn-practice" class="pp-btn primary" type="button">Break</button>
           </article>
         </div>

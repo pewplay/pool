@@ -1,5 +1,8 @@
 /* ================================================================
    POOL — PewPlay original
+   Zero-bar pool-hall look: mode top-left, big scoreboard top-centre,
+   red fullscreen + pause/sound top-right, mini ping bottom-left
+   (online only, from the direct link's real RTT when there is one).
    Eight-ball pool seen from above a wooden table: green felt,
    mother-of-pearl diamonds, numbered balls that really roll
    (the number and the stripe turn with the ball). Tap or drag
@@ -35,6 +38,25 @@
   var recordEl = document.getElementById('record');
   var srEl = document.getElementById('sr-status');
   var continueBtn = document.getElementById('btn-continue');
+  var btnFs = document.getElementById('btn-fullscreen');
+  var btnPause = document.getElementById('btn-pause');
+  var hudModeEl = document.getElementById('hud-mode');
+  var hudModeName = document.getElementById('hud-mode-name');
+  var hudModeSub = document.getElementById('hud-mode-sub');
+  var scoreEl = document.getElementById('scoreboard');
+  var pingEl = document.getElementById('ping');
+  var pingMsEl = document.getElementById('ping-ms');
+  var sbEls = [0, 1].map(function (i) {
+    var side = i === 0 ? 'l' : 'r';
+    return { side: document.getElementById('sb-side-' + side),
+             name: document.getElementById('sb-name-' + side),
+             score: document.getElementById('sb-score-' + side),
+             group: document.getElementById('sb-group-' + side),
+             balls: document.getElementById('sb-balls-' + side) };
+  });
+  var sbNoteEl = document.getElementById('sb-note');
+  var sbMidTopEl = document.getElementById('sb-mid-top');
+  var pingRtt = 0, pingTimer = 0;
   var reduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   /* table measures, colours and CPU error exactly as in the original */
@@ -896,7 +918,6 @@
     lastPeerSeen = performance.now(); lastPeerBeat = 0; beatTimer = 0;
     store('mode', 3); store('played', (store('played') || 0) + 1);
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
     hidePanel();
     newMatch(0, r.isHost ? (Math.random() * 1e9) | 0 : 1);  /* host breaks first */
     G.phase = G.cur === mySlot ? 'aim' : 'waitpeer';
@@ -928,6 +949,7 @@
     showPanel('Online', text, text, 'Main menu', openMenu, 'Main menu', openMenu, 'left');
   }
   function leaveOnline() {
+    pingRtt = 0;
     if (room) { var r = room; room = null; try { r.leave(); } catch (e) {} }
   }
 
@@ -944,16 +966,26 @@
   }
   window.addEventListener('resize', resize);
   window.addEventListener('orientationchange', function () { setTimeout(resize, 120); });
+  var hudBottomCache = 0, hudBottomKey = '';
+  function hudBottom() {
+    if (!playing || !G) return 76;
+    var key = view.w + 'x' + view.h;
+    if (key === hudBottomKey && hudBottomCache) return hudBottomCache;
+    var r = scoreEl.getBoundingClientRect();
+    hudBottomKey = key;
+    hudBottomCache = Math.max(r.bottom, 70) + 12;
+    return hudBottomCache;
+  }
   function layout() {
-    var W = view.w, H = view.h, rot = H > W * 1.05, hud = 56, bar = 64;
-    var availW = rot ? W - 24 : W - bar - 24;
-    var availH = rot ? H - hud - bar - 20 : H - hud - 16;
+    var W = view.w, H = view.h, rot = H > W * 1.05, hud = hudBottom(), bar = 58;
+    var availW = rot ? W - 28 : W - bar - 34;
+    var availH = rot ? H - hud - bar - 18 : H - hud - 18;
     var tw = TW + 0.24, th = TH + 0.24;
     var k = rot ? Math.min(availW / th, availH / tw) : Math.min(availW / tw, availH / th);
     geo = { W: W, H: H, rot: rot, k: k, hud: hud, bar: bar,
-            cx: rot ? W / 2 : 12 + availW / 2, cy: hud + 4 + availH / 2 };
-    geo.barRect = rot ? { x: 30, y: H - bar + 10, w: W - 60, h: 40 }
-                      : { x: W - bar + 4, y: hud + 20, w: 40, h: H - hud - 40 };
+            cx: rot ? W / 2 : 14 + availW / 2, cy: hud + availH / 2 };
+    geo.barRect = rot ? { x: 34, y: H - bar + 8, w: W - 68, h: 40 }
+                      : { x: W - bar + 8, y: hud + 14, w: 40, h: H - hud - 36 };
   }
   function w2s(x, y) {
     var dx = (x - 1) * geo.k, dy = (y - 0.5) * geo.k;
@@ -1222,55 +1254,87 @@
       }
     }
   }
-  function drawHud() {
-    var W = geo.W, dark = isDark();
-    var slots = practice() ? [0] : [0, 1];
-    slots.forEach(function (slot, i) {
-      var avail = W - 118;
-      var pw = practice() ? Math.min(340, avail) : Math.min(300, avail / 2 - 6);
-      var x = practice() || i === 0 ? 12 : 12 + pw + 10;
-      var active = G.cur === slot && !G.over;
-      panel(x, 6, pw, 42, 12, active ? (dark ? '#25303c' : '#ffffff') : (dark ? '#171c22' : 'rgba(255,255,255,.72)'));
-      if (active) {
-        ctx.strokeStyle = '#2fbf71'; ctx.lineWidth = 2;
-        rr(ctx, x + 1, 7, pw - 2, 40, 11); ctx.stroke();
-      }
-      var ink = dark ? '#fff' : '#17301f';
-      var label = practice() ? 'Shots: ' + (G.shots[0] + G.extra)
-        : MARKS[slot] + ' ' + slotName(slot);
-      text(label, x + 13, 27, 15, ink, 'left', 850);
-      var grp = G.groups[slot];
-      var list = practice()
-        ? G.balls.filter(function (b) { return b.n; }).map(function (b) { return b.n; })
-        : grp ? (grp === 'solids' ? [1, 2, 3, 4, 5, 6, 7] : [9, 10, 11, 12, 13, 14, 15]) : [];
-      var labelW = practice() ? 86 : 92;
-      var rr2 = Math.min(8.5, (pw - labelW - 74) / 16.5);
-      if (rr2 > 3.5) {
-        list.slice(0, practice() ? 7 : 7).forEach(function (n, j) {
-          var b = ballN(G.balls, n), bx = x + labelW + rr2 + j * rr2 * 2.3, by = 27;
-          ctx.globalAlpha = b.in ? 0.18 : 1;
-          var g = ctx.createRadialGradient(bx - rr2 * 0.35, by - rr2 * 0.4, 1, bx, by, rr2);
-          g.addColorStop(0, shade(COLORS[n], 0.45)); g.addColorStop(1, shade(COLORS[n], -0.35));
-          ctx.fillStyle = g;
-          ctx.beginPath(); ctx.arc(bx, by, rr2, 0, 7); ctx.fill();
-          if (n >= 9) {
-            ctx.fillStyle = '#f4f1e8';
-            ctx.fillRect(bx - rr2 * 0.72, by - rr2 * 0.92, rr2 * 1.44, rr2 * 0.46);
-            ctx.fillRect(bx - rr2 * 0.72, by + rr2 * 0.46, rr2 * 1.44, rr2 * 0.46);
-          }
-          ctx.globalAlpha = 1;
+  /* HUD nel DOM: modalità alto-sinistra, punteggio grande alto-centro
+     (nomi, palline rimaste, gruppo, mini palline), ping mini
+     basso-sinistra solo online. Niente pillole, niente chip. */
+  var hudCache = '';
+  function ballDot(n, potted) {
+    var col = COLORS[n];
+    var bg = n >= 9
+      ? 'linear-gradient(180deg,#f4f1e8 22%,' + col + ' 22%,' + col + ' 78%,#f4f1e8 78%)'
+      : col;
+    return '<i class="' + (potted ? 'potted' : '') + '" style="background:' + bg + '"></i>';
+  }
+  function syncHud() {
+    var inGame = playing && !!G;
+    hudModeEl.classList.toggle('hidden', !inGame);
+    scoreEl.classList.toggle('hidden', !inGame);
+    btnPause.classList.toggle('hidden', !inGame);
+    var ping = inGame && mode === 3 && pingRtt;
+    pingEl.classList.toggle('hidden', !ping);
+    if (ping) {
+      pingMsEl.textContent = Math.round(pingRtt) + ' ms';
+      pingEl.className = pingRtt <= 100 ? '' : pingRtt <= 200 ? 'warn' : 'bad';
+    }
+    if (!inGame) { hudCache = ''; return; }
+    var modeName = mode === 0 ? 'vs Computer' : mode === 1 ? 'Practice'
+      : mode === 2 ? '2 Players' : 'Online';
+    var aiming = G.phase === 'aim' && !G.over && isMyTurn();
+    var modeSub = mode === 0 ? LEVELS[level].label + ' · tap the table to aim'
+      : mode === 1 ? 'Clear the table in few shots'
+      : mode === 2 ? 'Solids vs stripes, take turns'
+      : 'Tap the table to aim';
+    if (aiming && G.inHand) modeSub = G.kitchen
+      ? 'Drag the cue ball behind the line' : 'Ball in hand: drag the cue ball';
+    else if (aiming) modeSub = 'Tap to aim · pull the power bar';
+    var cheapKey = [mode, level, mySlot, G.cur, G.phase, G.over, G.inHand, G.kitchen,
+      G.groups[0], G.groups[1], G.shots[0], G.shots[1], G.extra,
+      G.balls.map(function (b) { return b.in ? 1 : 0; }).join('')].join('|');
+    if (cheapKey === hudCache) return;
+    var note = G.over ? 'Rack over'
+      : G.phase === 'roll' || G.phase === 'replay' ? 'Rolling…'
+      : isCpuTurn() ? 'CPU lining up…'
+      : mode === 3 && G.cur !== mySlot ? 'Rival at the table…'
+      : practice() ? 'Your shot'
+      : slotName(G.cur) + ' to shoot';
+    var sides = practice()
+      ? [{ name: 'Shots', score: String(G.shots[0] + G.extra), group: 'practice',
+           balls: G.balls.filter(function (b) { return b.n && !b.in; })
+             .slice(0, 7).map(function (b) { return ballDot(b.n, false); }).join(''),
+           turn: true },
+         { name: 'Balls left', score: String(G.balls.filter(function (b) { return b.n && !b.in; }).length),
+           group: groupText(0).replace(/^\d+ balls? /, ''),
+           balls: ballDot(8, ballN(G.balls, 8).in), turn: false }]
+      : [0, 1].map(function (slot) {
+          var grp = G.groups[slot];
+          var list = grp ? (grp === 'solids' ? [1,2,3,4,5,6,7] : [9,10,11,12,13,14,15]) : [];
+          var left = grp ? remaining(G.balls, grp) : null;
+          return { name: slotName(slot),
+            score: !grp ? '–' : left === 0 ? '8' : String(left),
+            group: !grp ? 'open table' : left === 0 ? 'on the 8' : grp + ' left',
+            balls: (list.length ? list : [1,2,3,4,5,6,7]).map(function (n) {
+              return ballDot(n, !grp || ballN(G.balls, n).in);
+            }).join(''),
+            turn: G.cur === slot && !G.over };
         });
-      }
-      var right = practice() ? groupText(0)
-        : !grp ? 'open' : remaining(G.balls, grp) === 0 ? 'on the 8' : grp;
-      if (pw > 170) {
-        text(right, x + pw - 11, 27, 12, dark ? 'rgba(255,255,255,.65)' : 'rgba(23,48,31,.65)', 'right', 750);
-      }
+    hudCache = cheapKey;
+    hudModeName.textContent = modeName;
+    hudModeSub.textContent = modeSub;
+    sbMidTopEl.textContent = practice() ? 'PRACTICE' : '8-BALL';
+    sbNoteEl.textContent = note;
+    sides.forEach(function (x, i) {
+      sbEls[i].name.textContent = x.name;
+      sbEls[i].score.textContent = x.score;
+      sbEls[i].group.textContent = x.group;
+      sbEls[i].balls.innerHTML = x.balls;
+      sbEls[i].side.classList.toggle('turn', !!x.turn);
     });
   }
   function drawBar() {
     var b = geo.barRect, horiz = geo.rot, dark = isDark();
-    panel(b.x, b.y, b.w, b.h, 12, dark ? '#1a1f26' : 'rgba(255,255,255,.85)');
+    var active = (drag && drag.kind === 'power') || G.charging || G.power > 0.02;
+    ctx.globalAlpha = active ? 0.97 : 0.55;
+    panel(b.x, b.y, b.w, b.h, 9, dark ? 'rgba(16,42,32,.92)' : 'rgba(255,250,238,.92)');
     var p = G.power;
     var g = horiz ? ctx.createLinearGradient(b.x, 0, b.x + b.w, 0)
                   : ctx.createLinearGradient(0, b.y, 0, b.y + b.h);
@@ -1283,7 +1347,7 @@
     if (horiz) ctx.fillRect(b.x + 6, b.y + 6, (b.w - 12) * p, b.h - 12);
     else ctx.fillRect(b.x + 6, b.y + 6, b.w - 12, (b.h - 12) * p);
     ctx.restore();
-    var ink = dark ? 'rgba(255,255,255,.65)' : 'rgba(23,48,31,.7)';
+    var ink = dark ? 'rgba(244,241,228,.75)' : 'rgba(33,48,31,.75)';
     if (p > 0.02) {
       text(Math.round(p * 100) + '%', b.x + b.w / 2,
            horiz ? b.y + b.h / 2 : b.y + b.h - 18, 12,
@@ -1293,15 +1357,41 @@
            horiz ? b.y + b.h / 2 : b.y + 22, 11, ink, 'center', 800);
       if (!horiz) text('▼', b.x + b.w / 2, b.y + 42, 12, ink, 'center', 800);
     }
+    ctx.globalAlpha = 1;
+  }
+  /* la sala biliardo: parete verde scura, pavimento in legno, lampade */
+  var sceneCache = { key: '', wall: null, glow: null };
+  function scene(W, H, dark) {
+    var horizon = H * 0.8;
+    var skey = W + 'x' + H + (dark ? 'd' : 'l');
+    if (sceneCache.key !== skey) {
+      var wallG = ctx.createLinearGradient(0, 0, 0, horizon);
+      if (dark) { wallG.addColorStop(0, '#17452f'); wallG.addColorStop(1, '#0d2a1c'); }
+      else { wallG.addColorStop(0, '#e9dfc8'); wallG.addColorStop(1, '#cdbb96'); }
+      var glowG = ctx.createRadialGradient(W / 2, H * 0.46, 10, W / 2, H * 0.46, Math.max(W, H) * 0.58);
+      glowG.addColorStop(0, 'rgba(255,238,196,.30)'); glowG.addColorStop(1, 'rgba(255,238,196,0)');
+      sceneCache = { key: skey, wall: wallG, glow: glowG };
+    }
+    var wall = sceneCache.wall;
+    ctx.fillStyle = wall; ctx.fillRect(0, 0, W, horizon);
+    ctx.fillStyle = dark ? '#3a1c0c' : '#8a6238';
+    ctx.fillRect(0, horizon, W, H - horizon);
+    ctx.strokeStyle = 'rgba(40,20,5,.3)'; ctx.lineWidth = 1;
+    for (var i = 1; i < 4; i++) {
+      var y = horizon + (H - horizon) * i / 4;
+      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(W, y); ctx.stroke();
+    }
+    ctx.fillStyle = dark ? 'rgba(201,151,63,.5)' : 'rgba(107,52,24,.55)';
+    ctx.fillRect(0, horizon - 3, W, 3);
+    /* alone caldo delle lampade sopra il tavolo */
+    ctx.fillStyle = sceneCache.glow; ctx.fillRect(0, 0, W, H);
   }
   function draw(tNow) {
+    syncHud();
     layout();
     var W = geo.W, H = geo.H, dark = isDark();
     ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    var bg = ctx.createRadialGradient(W / 2, H / 2, 0, W / 2, H / 2, Math.max(W, H) * 0.72);
-    if (dark) { bg.addColorStop(0, '#2a2d33'); bg.addColorStop(1, '#0b0c0f'); }
-    else { bg.addColorStop(0, '#e8ddc9'); bg.addColorStop(1, '#b7a582'); }
-    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+    scene(W, H, dark);
     if (!G) return;
     var balls = G.viewBalls || G.balls;
     var tw = (TW + 0.24) * geo.k, th = (TH + 0.24) * geo.k;
@@ -1347,7 +1437,6 @@
       }
     }
     ctx.restore();
-    if (playing) drawHud();
     if (playing && (aiming || G.phase === 'roll' || G.phase === 'replay')) drawBar();
     fxParts.forEach(function (f) {
       ctx.globalAlpha = Math.max(0, 1 - f.t / f.life);
@@ -1361,33 +1450,11 @@
       var msgSize = Math.min(19, 19 * (W - 68) / Math.max(1, ctx.measureText(G.msg).width));
       ctx.font = '850 ' + msgSize + 'px system-ui, sans-serif';
       var mw = Math.min(W - 24, ctx.measureText(G.msg).width + 44);
-      panel(W / 2 - mw / 2, geo.cy - 26, mw, 52, 14, dark ? '#14181e' : 'rgba(255,255,255,.94)');
+      panel(W / 2 - mw / 2, geo.cy - 26, mw, 52, 9, dark ? 'rgba(16,42,32,.94)' : 'rgba(255,250,238,.95)');
       text(G.msg, W / 2, geo.cy + 1, msgSize,
            dark ? G.msgCol : (G.msgCol === '#fff' ? '#17301f' : shade(G.msgCol, -0.25)),
            'center', 850);
       ctx.globalAlpha = 1;
-    }
-    if (playing && !G.over) {
-      var hint = null;
-      if (aiming && G.inHand) {
-        hint = G.kitchen ? 'Drag the cue ball behind the line · tap the table to aim · drag the power bar to shoot'
-                         : 'Ball in hand: drag the cue ball anywhere · tap to aim · drag the power bar to shoot';
-      } else if (aiming && G.shots[G.cur] === 0 && !G.breakShot) {
-        hint = 'Tap or drag on the table to aim · drag near the cue ball for fine aim · pull the power bar and release';
-      } else if (G.phase === 'waitpeer') {
-        hint = mode === 3 ? 'Your rival is at the table…' : null;
-      } else if (isCpuTurn()) {
-        hint = 'CPU is lining up…';
-      }
-      if (hint) {
-        var hy = geo.rot ? geo.H - geo.bar - 12 : geo.hud - 6;
-        if (geo.rot) hy = geo.hud - 6;
-        ctx.font = '700 12px system-ui, sans-serif';
-        var hw = ctx.measureText(hint).width;
-        if (hw < W - 130) {
-          text(hint, W / 2, hy, 12, dark ? 'rgba(255,255,255,.82)' : 'rgba(23,48,31,.85)', 'center', 700);
-        }
-      }
     }
   }
 
@@ -1419,7 +1486,6 @@
     store('mode', m); store('level', level);
     if (!resume) store('played', (store('played') || 0) + 1);
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
     hidePanel();
     if (resume) {
       newMatch(resume.firstBreaker || 0, resume.seed || 1);
@@ -1441,7 +1507,6 @@
     leaveOnline();
     playing = false; paused = false;
     hidePanel();
-    cornerEl.classList.add('hidden');
     startEl.classList.remove('hidden');
     updateRecord(); syncContinue();
   }
@@ -1562,6 +1627,7 @@
   document.addEventListener('keydown', function (e) {
     var k = e.key.toLowerCase();
     if (e.key === 'Escape' || k === 'p') {
+      if (e.key === 'Escape' && fsElement()) return; /* Esc esce dal fullscreen, niente pausa */
       if (panelOpen && panelKind === 'pause') { hidePanel(); e.preventDefault(); return; }
       if (playing && !panelOpen) { pauseGame(); e.preventDefault(); }
       return;
@@ -1602,6 +1668,31 @@
     }
   });
 
+  /* fullscreen: pulsante rosso dentro il gioco, anche in menu.
+     Safari iPhone non ha il fullscreen degli elementi: nascosto.
+     Se la richiesta viene rifiutata (iframe) si nasconde. */
+  function fsElement() { return document.fullscreenElement || document.webkitFullscreenElement || null; }
+  function fsSupported() {
+    var el = document.documentElement;
+    return !!((document.fullscreenEnabled || document.webkitFullscreenEnabled) &&
+              (el.requestFullscreen || el.webkitRequestFullscreen));
+  }
+  function syncFs() { btnFs.setAttribute('aria-label', fsElement() ? 'Exit fullscreen' : 'Enter fullscreen'); }
+  if (!fsSupported()) btnFs.classList.add('hidden');
+  document.addEventListener('fullscreenchange', syncFs);
+  document.addEventListener('webkitfullscreenchange', syncFs);
+  btnFs.addEventListener('click', function (e) {
+    e.currentTarget.blur(); sClick();
+    try {
+      var pr;
+      if (fsElement()) pr = document.exitFullscreen ? document.exitFullscreen() : document.webkitExitFullscreen();
+      else {
+        var el = document.documentElement;
+        pr = el.requestFullscreen ? el.requestFullscreen() : el.webkitRequestFullscreen();
+      }
+      if (pr && pr.catch) pr.catch(function () { btnFs.classList.add('hidden'); });
+    } catch (err) { btnFs.classList.add('hidden'); }
+  });
   function segGroup(selector, attr, current, apply) {
     document.querySelectorAll(selector).forEach(function (b) {
       var val = +b.dataset[attr];
@@ -1705,6 +1796,13 @@
     var dt = Math.min(0.05, (now - last) / 1000); last = now;
     if (playing && (!paused || mode === 3) && (!panelOpen || mode === 3)) update(dt);
     if (mode === 3 && room && playing) {
+      pingTimer -= dt;
+      if (pingTimer <= 0) {
+        pingTimer = 2;
+        if (room.netStats) room.netStats().then(function (st) {
+          pingRtt = st && st.rtt ? st.rtt : 0;
+        }).catch(function () { pingRtt = 0; });
+      }
       beatTimer -= dt;
       if (beatTimer <= 0) { beatTimer = 2; try { room.setMine({ t: Date.now() }); } catch (e) {} }
       var silent = (now - lastPeerSeen) / 1000;
@@ -1729,7 +1827,6 @@
     mode = n === 0 ? 0 : n === 1 ? 2 : 1;
     playing = true; paused = false;
     startEl.classList.add('hidden');
-    cornerEl.classList.remove('hidden');
     hidePanel();
     newMatch(0, 20261215);
     var gone, pos;

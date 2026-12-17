@@ -946,7 +946,7 @@
   }
   function leftAlone(text) {
     if (!playing || mode !== 3) return;
-    showPanel('Online', text, text, 'Main menu', openMenu, 'Main menu', openMenu, 'left');
+    showPanel('Online', 'Match ended', text, 'Main menu', openMenu, 'Main menu', openMenu, 'left');
   }
   function leaveOnline() {
     pingRtt = 0;
@@ -1467,6 +1467,8 @@
     var p = document.getElementById('ov-primary'), s = document.getElementById('ov-secondary');
     p.textContent = pLabel; s.textContent = sLabel;
     primaryFn = pFn; secondaryFn = sFn;
+    /* pp-sec-dup: niente secondo pulsante uguale al primo */
+    document.getElementById('ov-secondary').style.display = (!sLabel || sLabel === pLabel) ? 'none' : '';
     overlayEl.classList.remove('hidden');
     panelOpen = true; panelKind = kind || '';
   }

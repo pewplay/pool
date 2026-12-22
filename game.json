@@ -1,9 +1,10 @@
 {
   "$schema": "https://raw.githubusercontent.com/pewplay/pewplay/main/schema/game.schema.json",
   "title": "Pool",
-  "description": "Eight-ball pool against the CPU, a friend on one device or online, with rolling numbered balls — or clear the rack in practice. Free in your browser.",
-  "about": "Pool is eight-ball billiards seen from above a classic wooden table in a warm pool hall, with a green cloth, mother-of-pearl diamonds on the rails and lamplight over the felt. The balls really roll: their numbers and stripes turn as they travel across the table, and every collision follows proper physics. The scoreboard at the top shows both players, their group and how many balls they still have to pot, with the player to shoot lit up.\n\nTap or drag anywhere on the table to aim the cue. A dotted guide shows where the cue ball will go and which way the object ball will travel, and it turns red with a cross when you are about to hit the wrong ball first. Drag near the cue ball for fine aiming, then pull the power bar at the side of the table and let go to shoot; the bar stays faint until you touch it.\n\nBreak, claim solids or stripes with the first legal pot, clear your group and then sink the black — no need to call the pocket. Fouls give your opponent ball in hand, so the cue ball can be placed anywhere. Choose a casual, regular or shark computer opponent, share one device with a friend, play online with a code or a quick match (a small ping readout sits in the bottom-left corner when the direct link is up), or use Practice to clear the whole table in as few shots as possible. An unfinished local rack can be continued later, and the red button at the top right switches to fullscreen, also from the menu.",
-  "howToPlay": "Tap or drag on the table to aim, then pull the power bar and release to shoot. Pot all the balls of your group, solids or stripes, then the 8-ball. Hitting the wrong ball first, hitting nothing or potting the cue ball is a foul and gives your opponent ball in hand. Sinking the 8-ball early loses the rack.",
+  "seoTitle": "Pool: Free 8 Ball Billiards Online, 2 Player",
+  "description": "Pool free online: play eight-ball against the computer, a friend on one device or an online rival, or practise clearing the table in your browser.",
+  "about": "Pool is eight-ball billiards seen from above a classic wooden table in a warm pool hall, with a green cloth, mother-of-pearl diamonds on the rails and lamplight over the felt. The balls really roll: their numbers and stripes turn as they travel across the table, and every collision follows proper physics. The scoreboard at the top shows both players, their group and how many balls they still have to pot, with the player to shoot lit up.\n\nTap or drag anywhere on the table to aim the cue. A dotted guide shows where the cue ball will go and which way the object ball will travel, and it turns red with a cross when you are about to hit the wrong ball first. Drag near the cue ball for fine aiming, then pull the power bar at the side of the table and let go to shoot; the bar stays faint until you touch it.\n\nBreak, claim solids or stripes with the first legal pot, clear your group and then sink the black — no need to call the pocket. Fouls give your opponent ball in hand, so the cue ball can be placed anywhere. Choose a casual, regular or shark computer opponent, share one device with a friend, play online with a code or a quick match, or use Practice to clear the whole table in as few shots as possible. An unfinished local rack can be continued later.",
+  "howToPlay": "In Pool, you play eight-ball and try to clear your group before legally sinking the black 8-ball. Tap or drag on the table to aim, pull the power bar and release to shoot. After the break, the first legal pot gives that player solids or stripes. A dotted guide shows the path of your shot.\n\nHitting the wrong ball first, hitting nothing or potting the cue ball is a foul, giving your opponent ball in hand anywhere on the table. Sinking the 8-ball early or fouling while potting it loses the rack. You need not call the pocket. Play a computer at three levels, a friend locally or online, or use Practice to clear the table in as few shots as possible.",
   "controls": [
     {
       "input": "Tap / drag on the table",
@@ -59,6 +60,10 @@
     "The scoreboard at the top shows how many balls each player still has to pot."
   ],
   "faq": [
+    {
+      "question": "What are the rules of 8-ball in Pool?",
+      "answer": "Claim solids or stripes, pot every ball in your group and finish with the 8-ball. Fouls give your opponent ball in hand, and an early 8-ball loses the rack."
+    },
     {
       "question": "Is Pool free to play?",
       "answer": "Yes. Pool is free and runs in your browser, with no download or sign-up."
